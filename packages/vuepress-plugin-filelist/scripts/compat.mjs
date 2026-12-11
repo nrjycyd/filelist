@@ -50,6 +50,8 @@ const defaultTheme = defaultThemeExports.themeDefault ?? defaultThemeExports.def
   hope: {
     pkg: 'vuepress-theme-hope',
     extra: ['sass-embedded'],
+    // Like the default theme, Hope uses helper imports from virtual @temp modules.
+    ssrNoExternal: ['@vuepress/theme-helper'],
     code: `import { hopeTheme } from 'vuepress-theme-hope'`,
     theme: `hopeTheme({})`,
     brand: '--vp-c-accent',
