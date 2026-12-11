@@ -126,7 +126,7 @@ jobs:
   # checks would wait forever. On docs-only changes every step is skipped.
   e2e:
     needs: changes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
@@ -158,6 +158,25 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm run build:e2e
+      # Some runner images have only the Microsoft APT source enabled.
+      # Restore the Ubuntu archives needed by Playwright's system dependencies.
+      - name: Configure Ubuntu package sources
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<'EOF'
+          Types: deb
+          URIs: https://archive.ubuntu.com/ubuntu
+          Suites: resolute resolute-updates
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: https://security.ubuntu.com/ubuntu
+          Suites: resolute-security
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          EOF
+          sudo apt-get update -o APT::Update::Error-Mode=any
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
         if: needs.changes.outputs.code == 'true'
       - run: pnpm exec playwright test ${{ matrix.projects }}
