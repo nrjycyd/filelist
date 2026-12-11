@@ -126,7 +126,7 @@ jobs:
   # checks would wait forever. On docs-only changes every step is skipped.
   e2e:
     needs: changes
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
