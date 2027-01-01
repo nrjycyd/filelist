@@ -41,6 +41,11 @@ export default defineConfig({
   vite: {
     // The version shown on the home page, read from the repository at build time.
     define: { __FL_VERSION__: JSON.stringify(pkg.version) },
+    // vitepress-plugin-field >=0.13 imports `virtual:vitepress-field` in its
+    // client entry without declaring ssr.noExternal, so bundle it during SSR.
+    ssr: {
+      noExternal: ['vitepress-plugin-field'],
+    },
   },
   themeConfig: {
     // No alt text: the site title “FileList” sits right next to the logo.
